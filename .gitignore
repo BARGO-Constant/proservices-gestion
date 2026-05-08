@@ -1,0 +1,13 @@
+node_modules/
+.vscode/
+
+package-lock.json
+package.json
+
+vite-project/node_modules/
+vite-project/dist/
+
+vite-project/eslint.config.js
+vite-project/package-lock.json
+vite-project/package.json
+vite-project/vite.config.js

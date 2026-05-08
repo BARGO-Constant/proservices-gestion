@@ -1,0 +1,321 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: rgba(241, 243, 247, 1);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.message {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    animation: slideDown 0.3s ease-in-out;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.message.error {
+    background-color: #fee;
+    color: #c33;
+    border-left: 4px solid #c33;
+}
+
+.message.success {
+    background-color: #efe;
+    color: #3c3;
+    border-left: 4px solid #3c3;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.connexion {
+    box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.1);
+    background-color: #FAF9FF;
+    display: flex;
+    flex-direction: row;
+    gap: 10%;
+    min-height: 100vh;
+    padding: 20px;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+}
+
+.form {
+    background-color: #FFFFFF;
+    box-shadow: 1px 1px 1px #FAF9FF;
+    padding: 50px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    width: auto;
+    min-width: 350px;
+    height: auto;
+}
+
+.form img {
+    max-width: 100%;
+    height: auto;
+    margin-bottom: 20px;
+}
+
+.form h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.checkbox-group input {
+    margin: 0;
+}
+
+.checkbox-group label {
+    display: inline;
+    margin-bottom: 0;
+    margin-left: 5px;
+}
+
+.logo-container {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.logo {
+    width: 300px;
+    height: auto;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus {
+    border: 1px solid greenyellow;
+    outline: none;
+    box-shadow: 0 0 5px rgba(173, 255, 47, 0.5);
+}
+
+input[type="text"],
+input[type="password"],
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+select {
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(to right, #0C56D0, #004ABA);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Petits écrans (moins de 600px) */
+@media (max-width: 599px) {
+    .connexion {
+        padding: 15px;
+        gap: 20px;
+    }
+
+    .form {
+        padding: 30px;
+        min-width: 300px;
+    }
+
+    .form h2 {
+        font-size: 20px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+        font-size: 16px;
+        padding: 15px;
+    }
+
+    button {
+        padding: 15px;
+        font-size: 16px;
+    }
+
+    .logo {
+        width: 250px;
+        height: auto;
+    }
+}
+
+/* Tablettes (600px à 767px) */
+@media (min-width: 600px) and (max-width: 767px) {
+    .connexion {
+        padding: 25px;
+        gap: 30px;
+    }
+
+    .form {
+        padding: 40px;
+        min-width: 350px;
+    }
+
+    .logo {
+        width: 300px;
+        height: auto;
+    }
+}
+
+/* Tablettes (768px et plus) */
+@media (min-width: 768px) {
+    .connexion {
+        padding: 40px;
+        gap: 5%;
+    }
+
+    .form {
+        padding: 60px;
+        min-width: 400px;
+    }
+
+    .logo {
+        width: 350px;
+        height: auto;
+    }
+}
+
+/* Écrans larges (1024px et plus) */
+@media (min-width: 1024px) {
+    .connexion {
+        padding: 20px;
+        gap: 10%;
+        overflow: visible;
+    }
+
+    .form {
+        padding: 100px;
+        min-width: 450px;
+        margin-left: 5%;
+    }
+
+    .logo {
+        width: 400px;
+        height: 500px;
+    }
+}
+
+/* Très grands écrans (1440px et plus) */
+@media (min-width: 1440px) {
+    .form {
+        padding: 120px;
+    }
+}
+
+.message {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%); /* 🔥 centré correctement */
+
+  background-color: #8496b4;
+  color: white;
+
+  padding: 15px 30px; /* moins énorme */
+  border-radius: 8px;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+
+  z-index: 1000;
+
+  font-weight: 500;
+
+  animation: slideDown 0.3s ease;
+}
+
+h4{
+   margin-bottom: 30px;
+}
+
+select{
+   margin-bottom: 50px;
+}
+
+
+.install-btn{
+    
+   position:fixed;
+   top:10px;
+   left:50%;
+   transform:translateX(-50%);
+}
+
