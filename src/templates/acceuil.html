@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Document</title>
+
+    <style>
+        body{
+            display: flex;
+            margin: 0;
+            font-family: sans-serif;
+            height: 100vh;
+        }
+
+        .sidebar{
+           width: 200px;
+           background-color: white;
+           border-right: 1px solid #ddd;
+           padding: 20px;
+        }
+
+        .main-content{
+            flex-grow: 1;
+            padding: 20px;
+            background-color: #F4F7FE;
+        }
+
+        .header-card {
+    background-color: #0C56D0;
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+  }
+
+  .header-card h1 {
+    font-size: 32px;
+    margin: 10px 0;
+  }
+  .sub-text {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+  }
+
+  th{
+    color:#0C56D0;
+    padding: 10px;
+    text-align: left;
+  }
+
+  td {
+    background-color: #E8E8E8; /* Le gris de l'image */
+    padding: 15px;
+  }
+
+  /* Arrondir  les coins extérieurs de la ligne */
+  td:first-child { border-radius: 10px 0 0 10px; }
+  td:last-child { border-radius: 0 10px 10px 0; }
+
+  .status {
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    display: inline-block;
+    text-align: center;
+    width: 100px;
+  }
+
+  .valid { 
+    background-color: #4CAF50; 
+}
+  .pending { 
+    background-color: #D4AF37; 
+}
+  .rejected {
+     background-color: #E53935; 
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    .search-group {
+    display: flex;
+    gap: 10px; /* Espace entre la barre de recherche et les boutons */
+    align-items: center;
+  }
+
+  .search-input {
+    background: #EDF2F7;
+    border: none;
+   
+    border-radius: 20px;
+   
+    display: flex;
+    padding: 10px 15px;
+    align-items: center;
+  }
+
+  .btn-export {
+    background-color: #0C56D0;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .sidebar h2 {
+    color: #0C56D0;
+    font-size: 18px;
+    margin-bottom: 40px;
+  }
+
+  .sidebar nav li {
+    padding: 12px 15px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    color: #555;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .sidebar nav ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .sidebar nav li.active {
+    background-color: #E8F0FE;
+    color: #0C56D0;
+    font-weight: bold;
+  }
+
+  .sidebar nav li:hover:not(.active) ,.deco:hover {
+    background-color: #f0f0f0;
+  }
+
+
+  
+  
+  .fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background-color: #0C56D0;
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px; /* Un carré un peu arrondi */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+
+  .pagination-container {
+    display: flex;
+    justify-content: flex-end; /* Aligne les flèches à droite */
+    gap: 15px;                 /* Espace entre les deux flèches */
+    margin-top: 20px;
+    padding-right: 10px;
+  }
+
+  .arrow-btn {
+    background-color: #E8F0FE; /* Bleu très clair */
+    color: #0C56D0;            /* Icône en bleu foncé */
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;        /* Carré arrondi comme sur l'image */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: none;
+  }
+
+  .arrow-btn:hover {
+    background-color: #0C56D0;
+    color: white;
+  }
+
+  .deco{
+    position: absolute;
+    bottom: 5px;
+    left: 20px;
+   color: #555;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+
+
+
+    </style>
+</head>
+<body>
+    
+    <div class="sidebar">
+      <h2><i class="fas fa-university"></i> Proservices Gestion</h2>
+  <nav>
+    <ul>
+      <li class="active"><i class="fas fa-wallet"></i> &nbsp; Besoins</li>
+      <li><i class="fas fa-exchange-alt"></i> &nbsp; Décaissements</li>
+      <li><i class="fas fa-user-shield"></i> &nbsp; Accès et rôles</li>
+    </ul>
+  </nav>
+  
+  <p class="deco">Deconnexion</p>
+    </div>
+
+
+  <div class="main-content">
+
+    <div class="header-card">
+  <div class="sub-text">TOTAL DES DEPENSES: MARS 2026</div>
+  <h1>10 000 000 Francs CFA</h1>
+  <div class="sub-text">12,4% par rapport au mois passé</div>
+</div>
+
+
+
+<div class="actions-bar">
+  <h3>BESOINS</h3>
+  <div class="search-group">
+
+    <div class="search-input">
+     
+      <input type="text" placeholder="Search transactions..." style="border:none; background:none; outline:none; margin-left:10px;">
+       <i class="fas fa-search"></i>
+
+    </div>
+
+    <button class="btn-filter" style="background:none; border:none;"><i class="fas fa-filter"></i> Filter</button>
+    <button class="btn-export"><i class="fas fa-download"></i> Export CSV</button>
+  </div>
+
+</div>
+
+
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+       <th>Reference_piece</th>
+      <th>Service demandeur</th>
+      <th>Motif</th>
+       <th>Devis</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>23/03/2026</td>
+      <td>REF-001</td>
+      <td>Informatique</td>
+      <td>piece usée</td>
+      <td><a href="">Voir</a></td>
+
+      <td><span class="status valid">Validé</span></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+<div class="pagination-container">
+  <button class="arrow-btn">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  <button class="arrow-btn">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+</div>
+
+
+<div class="fab" >
+  <i class="fas fa-plus" ></i>
+</div>
+
+
+<a href="besoin.html">Decaissement</a>
+
+  </div>
+
+
+</body>
+</html>

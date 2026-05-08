@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+        body{
+    background-color: rgba(241,243,247,1);
+    font-family: Arial, sans-serif;
+        }
+
+        
+
+
+        .connexion{
+            box-shadow: 1px 1px 1px rgb(0, 0, 0,0.1);
+            background-color: #FAF9FF;
+            display: flex;
+            flex-direction: row;
+            gap: 10%;   
+            height: 70%;
+            padding: 20px;
+         }
+
+         .form{
+           background-color: #FFFFFF;
+            box-shadow: 1px 1x 1px #FAF9FF;
+            padding: 100px;
+            border-radius: 10px;
+            height: 80%;
+            margin-left: 10%;
+         }
+
+         .logo{
+            width: 400px;  
+            height: 500px;
+
+         }
+
+         input[type="text"]:focus, input[type="password"]:focus{
+           
+            border: 1px solid greenyellow;
+            outline: none;
+         }
+
+
+
+         input[type="text"], input[type="password"]{
+            width: 100%;
+            
+            padding: 12px;
+           
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            
+
+         }
+
+         button{
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #0C56D0, #004ABA);
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+         }
+
+         button:hover{
+         opacity: 0.9;
+         }
+
+    </style>
+</head>
+<body>
+
+    <div class="connexion">
+
+       
+        <div class="form">
+
+            <img src="Icon.png" alt="">
+             <h2>Proservices Gestion</h2>
+
+
+            <form action="/users/create" method="post">
+                <label for="username">Nom d'utilisateur:</label> <br>
+                <input type="text" name="username" placeholder=" Entrer votre nom d'utilisateur"> <br> <br> <br>
+
+                <label for="password">Mot de passe: </label>  <br>
+                <input type="password" name="password" placeholder=" Entrer votre mot de passe"> <br> <br> <br>
+
+                <input type="checkbox" name="remember" id="remember">
+                <label for="remember">Se souvenir de moi</label> <br> <br>
+
+                <button type="submit">Se connecter</button>
+                </form>
+        </div>
+
+        <div class="" >
+            <img src="Cybersecurity grid.png" alt="" class="logo">
+        </div>
+    </div>
+
+
+</body>
+</html>
