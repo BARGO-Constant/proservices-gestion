@@ -2,6 +2,8 @@ import { useState,useEffect } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useNavigate } from "react-router-dom"
 import InstallButton from "./InstallButton.jsx"
+import { useLocation } from 'react-router-dom'
+
 
 import "./css/connexion.css"
 
@@ -9,10 +11,22 @@ import "./css/connexion.css"
 function Forms({ buttonText, showRemember, url,showFonction }) {
    const  navigate=useNavigate()
 
+     //modification
 
-    const [username, setusername] = useState("")
+        const location=useLocation()
+        const user=location.state?.user
+
+         const finalbuttontext = user ? "Modifier" : buttonText
+
+
+        //creation
+
+
+    const [username, setusername] = useState(user?.username || "")
+    //const [remember, setRemember] = useState(false)
+   
     const [password, setpassword] = useState("")
-    const [fonction,setFonction]=useState("")
+    const [fonction,setFonction]=useState(user?.fonction || "")
 
     // message d'erreur ou de succès
     const [message,setMessage]=useState("")
@@ -33,7 +47,7 @@ function Forms({ buttonText, showRemember, url,showFonction }) {
 
     const Onsubmit = async (event) => {
         event.preventDefault()
-
+        
 
 
         //si fonction vide
@@ -42,13 +56,27 @@ function Forms({ buttonText, showRemember, url,showFonction }) {
             return
             }
 
+        
+      const finalUrl = user
+        ? `http://192.168.100.247:5173/users/update/${user.id}`
+        : url
+
+       
+
+       
+       const token = localStorage.getItem("token")
+
+
             console.log("role:",fonction)
 
 
-        const response = await fetch(url, {
+        const response = await fetch(finalUrl, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+               ...(token && {
+            Authorization: `Bearer ${token}`
+                     })
             },
 
             
@@ -61,21 +89,33 @@ function Forms({ buttonText, showRemember, url,showFonction }) {
 
         if (response.ok) {
 
+             setMessage(data.message)
+
+            if(user)    {
+
+                navigate("/liste_users", { state: { message: data.message } })
+                return
+                        }
+
+
             if (data.token) {
                         localStorage.setItem("token", data.token)
                         navigate("/besoins")
                     } 
+
                 
                 }
 
-        else{
-            setMessage(data.message)
-        }
+        
             
             
+
+       
     
     }
 
+
+   
 
 
 
@@ -89,9 +129,9 @@ function Forms({ buttonText, showRemember, url,showFonction }) {
             )}
 
 
-            <div className='install-btn'>
+            {/* <div className='install-btn'>
                 <InstallButton />
-            </div>
+            </div> */}
 
 
             <div className="connexion">
@@ -136,21 +176,25 @@ function Forms({ buttonText, showRemember, url,showFonction }) {
 
 
                         <label htmlFor="password">Mot de passe: </label>  <br />
-                        <input type="password" name="password" value={password} onChange={(e) => setpassword(e.target.value)} placeholder="Mot de passe" required /> <br /> <br /> <br />
+                        <input type="password" name="password" value={password} onChange={(e) => setpassword(e.target.value)} placeholder="Mot de passe" required={!user}/> <br /> <br /> <br />
 
 
 
                         {showRemember && (
                             <>
-                                <input type="checkbox" name="remember" id="remember" />
-                                <label htmlFor="remember">Se souvenir de moi</label>
+                                <input type="checkbox" name="remember" id="remember" 
+
+                                
+                               style={{display:"none"}} />
+                                <label htmlFor="remember"  style={{display:"none"}}>Se souvenir de moi</label>
+                              
                                 <br /><br />
                             </>
                         )}
 
 
 
-                        <button type="submit">{buttonText}</button>
+                        <button type="submit">{finalbuttontext}</button>
                     </form>
                 </div>
 

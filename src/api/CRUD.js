@@ -1,6 +1,8 @@
 const { users, besoins, decaissements, devis } = require("../db/sequelize.js")
+const hash=require("bcrypt")
 
-const CRUD_Fonction={
+
+const CRUD_Fonction=(io)=>({
 
     create:(model,req,res,successMsg)=>{
          if(req.body){
@@ -19,7 +21,11 @@ const CRUD_Fonction={
             // }
 
             model.create(data)
-            .then((item)=>res.json({message: successMsg(item)}))
+            .then((item)=> {
+             
+                res.json({message: successMsg(item)} ) 
+            
+         })
             .catch(error=>res.status(500).json({message: error.message}))
         }
     },
@@ -49,6 +55,7 @@ const CRUD_Fonction={
                
 
                 if (model === besoins || model === decaissements) {
+
                     if( 
 
                          ( req.user.fonction === "Technicien" || req.user.fonction=== "STAGIAIRE" ) && 
@@ -79,19 +86,31 @@ const CRUD_Fonction={
 
             else if(model===users){
                 if (req.user.fonction !=="Directeur_General"){
-                    res.status(403).json({message:"Vous n'etes pas modifié a créer un un utilisateur"})
+                    res.status(403).json({message:"Vous n'etes pas autorisé à modifier un utilisateur"})
                 }
 
             }
 
                 
-//update decaisssement
-                await model.update(req.body, {
+//update 
+                let  data=  { ...req.body }
+           
+               if(model===users  && req.body.password){
+                 data.password = await hash.hash(req.body.password, 10)
+                   }
+
+
+                await model.update(data, {
                 where: { id: req.params.id }
                 })
 
                 const updated = await model.findByPk(req.params.id)
 
+                if(model === decaissements){
+                            io.emit("update_decaissement", updated)
+                            }
+
+               
                 res.json({ message: successMsg(updated) })
 
             } catch (error) {
@@ -106,10 +125,13 @@ const CRUD_Fonction={
             try {
 
                 const element = await model.findByPk(req.params.id)
-
+               
                 if (!element) {
                 return res.status(404).json({ message: "Élément non trouvé" })
                 }
+
+                 const deletedId = element.id
+
 
               
                 //regles de gestion
@@ -153,9 +175,23 @@ const CRUD_Fonction={
 
 
 
+
                 await model.destroy({
                 where: { id: req.params.id }
                 })
+                
+
+                //io.emit("delete_item", deletedId)
+                    if(model === besoins){
+                        io.emit("delete_besoin", deletedId)
+                        }
+
+                        if(model === decaissements){
+                        io.emit("delete_decaissement", deletedId)
+                        }
+
+                      
+
 
                 res.json({ message: successMsg(element) })
 
@@ -203,7 +239,9 @@ const CRUD_Fonction={
                             }
 
                             await item.save()
-
+                            
+                            io.emit("validate_besoin", item)
+                          
                             return res.json({
                                 message: "Validation réussie",
                                 
@@ -238,6 +276,7 @@ const CRUD_Fonction={
                             }
 
                             await item.save()
+                            io.emit("validate_decaissement", item)
 
                             return res.json({
                                 message: "Validation réussie",
@@ -262,7 +301,7 @@ const CRUD_Fonction={
                         }
 }
 
-            }
+            })
 
   
 

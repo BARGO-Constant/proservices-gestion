@@ -5,7 +5,12 @@ import "../api/api.js"
 import { useEffect } from "react"
 import "./css/acceuil.css"
 import InstallButton from "./InstallButton.jsx"
+import { io } from "socket.io-client"
+import writtenNumber from "written-number"
+import fr from "written-number/lib/i18n/fr.json"
 
+writtenNumber.defaults.lang = "fr"
+writtenNumber.i18n.fr = fr
 
 
 
@@ -23,30 +28,32 @@ function Decaissements(){
     const [editingId,setEditingId]=useState(null)
 
     const [date,setDate]=useState("")
-    const [reference_piece,setReference_piece]=useState("")
+    // const [reference_piece,setReference_piece]=useState("")
     const [beneficiaire,setBeneficiaire]=useState("")
     const [fonction,setFonction]=useState("")
     const [cnib_num,setCnib_num]=useState("")
     const [date_delivrance,setDate_delivrance]=useState("")
-    const [date_expiration,setDate_expiration]=useState("")
+    const [lieu,setlieu]=useState("")
     const [montant,setMontant]=useState("")
     const [motif,setMotif]=useState("")
     const [Type_Paiement,setType_paiement]=useState("")
+    const  [id,setId]=useState("")
+    
     
 
     
 const handleEdit = (dec) => {
   setEditingId(dec.id)
-  setDate(dec.date)
-  setReference_piece(dec.reference_piece)
+  setDate(dec.date.split("T")[0])
+  // setReference_piece(dec.reference_piece)
   setBeneficiaire(dec.beneficiaire)
   setFonction(dec.fonction)
   setCnib_num(dec.cnib_num)
-  setDate_delivrance(dec.date_delivrance)
-  setDate_expiration(dec.date_expiration)
+  setDate_delivrance(dec.date_delivrance.split("T")[0])
+  setlieu(dec.lieu)
   setMontant(dec.montant)
   setMotif(dec.motif)
-  setType_paiement(dec.type_paiement)
+  setType_paiement(dec.Type_Paiement)
   show_fiche_decaiss(true)
 
   console.log("EDIT DATA:", dec)
@@ -58,15 +65,17 @@ const handleEdit = (dec) => {
 
 const resetForm = () => {
   setDate("")
-  setReference_piece("")
+  // setReference_piece("")
   setBeneficiaire("")
   setFonction("")
   setCnib_num("")
   setDate_delivrance("")
-  setDate_expiration("")
+  setlieu("")
   setMontant("")
   setMotif("")
   setType_paiement("")
+  setId("")
+  setEditingId(null)
 }
 
 
@@ -76,12 +85,12 @@ const resetForm = () => {
 const formData = {
 
   date,
-  reference_piece,
+  // reference_piece,
   beneficiaire,
   fonction,
   cnib_num,
   date_delivrance,
-  date_expiration,
+  lieu,
   montant,
   motif,
   Type_Paiement
@@ -119,21 +128,20 @@ const [isPrinting,setPrinting]=useState(false)
 const handlePrint = (dec) => {
   setPrinting(true)
   setDate(dec.date)
-  setReference_piece(dec.reference_piece)
+  // setReference_piece(dec.reference_piece)
   setBeneficiaire(dec.beneficiaire)
   setFonction(dec.fonction)
   setCnib_num(dec.cnib_num)
   setDate_delivrance(dec.date_delivrance)
-  setDate_expiration(dec.date_expiration)
+  setlieu(dec.lieu)
   setMontant(dec.montant)
   setMotif(dec.motif)
-  setType_paiement(dec.type_paiement)
+  setType_paiement(dec.Type_Paiement)
   show_fiche_decaiss(true)
-
-  
-
-
+  setId(dec.id)
+ 
 }
+
 
 useEffect(() => {
   if (isPrinting && fiche_decaiss) {
@@ -151,6 +159,62 @@ useEffect(() => {
 
 
 
+
+
+//socket temps réel
+useEffect(() => {
+  const socket = io("http://192.168.100.247:5000")
+  socket.on("new_decaissement", (data) => {
+    console.log("Nouveau décaissement reçu", data)
+    getData("decaissements", setDecaissements) // rafraîchir la liste des besoins
+  })
+
+  socket.on("update_decaissement", () => {
+   getData("decaissements", setDecaissements)
+})
+
+socket.on("delete_decaissement", () => {
+   getData("decaissements", setDecaissements)
+})
+
+socket.on("validate_decaissement", () => {
+   getData("decaissements", setDecaissements)
+})
+
+
+  return () => socket.disconnect()
+}, [])
+
+
+
+
+//conversion en lettres du montant
+const montantEnLettres = (nombre) => {
+
+  if (!nombre) return ""
+
+  const montant = Number(nombre)
+
+  const entier = Math.floor(montant)
+
+  const decimal = Math.round((montant - entier) * 100)
+
+  let resultat =
+    writtenNumber(entier) 
+
+  if (decimal > 0) {
+    resultat +=
+      " virgule " +
+      writtenNumber(decimal)
+      
+  }
+
+  resultat += " francs CFA"
+
+  return resultat
+}
+
+const montantLettre = montantEnLettres(montant)
       
 
 
@@ -158,7 +222,7 @@ useEffect(() => {
     return(
     <>
 
-   <Acceuil showBesoins={false}  showDecaissements={true} showUser={false} besoins={null}  decaissements={decaissements} OnUpdate={handleEdit}
+   <Acceuil showBesoins={false}  showDecaissements={true} showUser={false} besoins={null} users={null} decaissements={decaissements} OnUpdate={handleEdit}
    OnDelete={(id)=>deleteData("decaissements",id,setDecaissements,setMessage)  } OnValidate={(id)=>ValidateData("decaissements",id,setDecaissements,setMessage)} OnPrint={handlePrint}
 
    title="DECAISSEMENTS"
@@ -175,7 +239,7 @@ useEffect(() => {
 
 
 
-      <div className="fab"  onClick={()=>show_fiche_decaiss(true)}>
+        <div className="fab"  onClick={()=>{ resetForm(); setEditingId(null); show_fiche_decaiss(true); }}>
                 <i className="fas fa-plus" ></i>
             </div>
 
@@ -219,7 +283,7 @@ useEffect(() => {
 
 
 
-    <div className="form-container">
+    <div className={`form-container ${isPrinting ? "printable" : ""}`}>
   <h2 className="form-title">Fiche de Décaissement des fonds</h2>
 
   <div className="row">
@@ -234,12 +298,14 @@ useEffect(() => {
 
 
   <div className="input-group">
-    <label  >N° Reference:</label>
-    {isPrinting ? (<span>{reference_piece}</span>):(
-      <input type="text" value={reference_piece} onChange={(e) => setReference_piece(e.target.value)} name="reference_piece" />
+   
+    {isPrinting ? ( <> <label  >N°:</label> <span>{id}</span>  </>):(
+      // <input type="text" value={reference_piece} onChange={(e) => setReference_piece(e.target.value)} name="reference_piece"  style={{display:"none" }}/>
+      ""
     )}
   </div>
 </div>
+
 
 <div className="input-group">
   <label>Je soussigné:</label>
@@ -256,28 +322,51 @@ useEffect(() => {
   )}
 </div>
 
-<div className="input-group">
+<div className="input-group cnib-group">
+
+  
+  <div>
   <label>CNIB n°  </label>
   {isPrinting ? (<span>{cnib_num}  </span>):(
-    <input type="text" value={cnib_num} onChange={(e) => setCnib_num(e.target.value)} name="cnib_num" style={{ padding: '5px', width: '50px', margin: '0 10px' }} required/>
+    <input type="text" value={cnib_num} onChange={(e) => setCnib_num(e.target.value)} name="cnib_num" style={{  }} required/>
   )}
+
+  </div>
+
+  <div>
 
    <label>  DU:  </label>  {isPrinting ? (<span>{date_delivrance.split("T")[0]}</span>):(
-    <input type="date" value={date_delivrance} onChange={(e) => setDate_delivrance(e.target.value)} name="date_delivrance" style={{ padding: '5px', width: '50px', margin: '0 10px' }} required/>
+    <input type="date" value={date_delivrance} onChange={(e) => setDate_delivrance(e.target.value)} name="date_delivrance" style={{ marginLeft: '10px' }} required/>
   )}
 
-  <label>  AU:  </label> {isPrinting ? (<span>{date_expiration.split("T")[0]}</span>):(
-    <input type="date" value={date_expiration} onChange={(e) => setDate_expiration(e.target.value)} name="date_expiration" style={{ padding: '5px', width: '50px', margin: '0 10px' }} required/>
+  </div>
+
+
+<div>
+  <label>  Lieu:  </label> {isPrinting ? (<span>{lieu}</span>):(
+    <input type="text" value={lieu} onChange={(e) => setlieu(e.target.value)} name="lieu"  required/>
   )}
+
+  </div>
+
+
 </div>
 
 
 <div className="input-group">
   <label>Declare avoir reçu la somme de:</label>
-  {isPrinting ? (<span>{montant}</span>):(
+  
+  {isPrinting ? (""):(
+     <> 
     <input type="number" value={montant} onChange={(e) => setMontant(e.target.value)} name="montant" required/>
+     
+      </> 
   )}
+
+  
 </div>
+<span>{montantLettre}</span> <br /> <br />
+
 
 <div className="input-group">
   <label>Motif de la sortie:</label>
@@ -303,6 +392,8 @@ useEffect(() => {
         setType_paiement(e.target.value)
      
        }  }
+
+       required
      />
     Espèce
   </label>
@@ -352,7 +443,7 @@ useEffect(() => {
 
 { isPrinting ? "" :(
 <div className="footer-buttons">
-  <button className="btn-cancel" type="reset" onClick={()=>show_fiche_decaiss(false)}>Annuler</button>
+  <button className="btn-cancel" type="reset" onClick={()=>{ show_fiche_decaiss(false); resetForm(); setEditingId(null); }}>Annuler</button>
   <button className="btn-save" type="submit">Enregistrer</button>
 </div>
 

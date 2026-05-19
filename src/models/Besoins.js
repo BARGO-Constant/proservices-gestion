@@ -14,7 +14,7 @@ module.exports=(sequelize,DATATYPES)=>{
 
         reference_piece:{
             type:DATATYPES.STRING,
-            allowNull:false
+            allowNull: true
         },
 
         service_demandeur:{

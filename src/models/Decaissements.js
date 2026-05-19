@@ -35,8 +35,8 @@ module.exports=(sequelize,DATATYPES)=>{
 
         },
 
-        date_expiration:{
-            type:DATATYPES.DATE,
+        lieu:{
+            type:DATATYPES.STRING,
             allowNull:false
         },
 

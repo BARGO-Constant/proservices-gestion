@@ -30,7 +30,7 @@
     flex-grow: 1;
     padding: 20px;
     background-color: #F4F7FE;
-    height: 100vh;
+    min-height: 100vh;
    
   }
 
@@ -163,6 +163,7 @@
     background-color: #E8F0FE;
     color: #0C56D0;
     font-weight: bold;
+    border-radius: 10px;
   }
 
 
@@ -171,6 +172,7 @@
   .sidebar nav li:hover:not(.active),
   .deco:hover {
     background-color: #f0f0f0;
+    border-radius: 10px;
   }
 
 
@@ -284,7 +286,7 @@
 
   .table-responsive {
     overflow-x: auto;
-    width: 100%;
+    max-width: 100%; 
   }
 
   .table-responsive table {
@@ -327,12 +329,13 @@
       visibility: hidden;
     }
 
-    .form-container,
-    .form-container * {
-      visibility: visible;
-    }
+    .printable,
+    .printable * {
+        visibility: visible;
+      }
 
-    .form-container {
+
+    .printable {
       position: absolute;
       top: 0;
       left: 0;
@@ -347,8 +350,8 @@
       border-radius: 0;
     }
 
-    .form-container label,
-    .form-container span {
+    .printable label,
+    .printable span {
       margin-top: 50px;
     }
   }
@@ -508,4 +511,50 @@
     margin-left: 10%;
   }
 
+  
+
   }
+
+
+  /* html.light .sidebar {
+  background-color: white;
+  color: black;
+} */
+
+html.dark .sidebar {
+  background-color: #121212;
+  color: white;
+}
+
+html.dark .main-content {
+  background-color: #1F2126;
+  color: #eee;
+}
+
+html.dark table td{
+    background:#2C2C2C;
+}
+
+html.dark table th{
+  color: white;
+}
+
+html.dark .search-input{
+background-color: #3e3e41;
+}
+
+html.dark .sidebar nav li.active {
+  background-color: #596275;
+}
+
+html.dark .sidebar nav li:hover:not(.active),
+  .deco:hover {
+    background-color: #1E293B;
+  }
+
+
+  /* .cnib-group{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  } */

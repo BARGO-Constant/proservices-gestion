@@ -116,12 +116,12 @@ function Acceuil ( {showBesoins,showDecaissements,showUser,title,besoins,decaiss
 
    
       const besoinsfiltre=(besoins || []).filter((bes)=>{
-        if(!search ) return besoins || [] //absence de recherche
+        if(!search ) return true //absence de recherche
         const value=search.toLowerCase()
 
           // FILTRE DES BESOINS
            const matchBesoin =
-          bes.reference_piece?.toLowerCase().includes(value) ||
+          String(bes.id)?.includes(value) ||
           bes.service_demandeur?.toLowerCase().includes(value) ||
           bes.nom_demandeur?.toLowerCase().includes(value) ||
           bes.motif?.toLowerCase().includes(value)
@@ -158,11 +158,20 @@ function Acceuil ( {showBesoins,showDecaissements,showUser,title,besoins,decaiss
           dec.Type_Paiement?.toLowerCase().includes(value) ||
           dec.cnib_num?.toLowerCase().includes(value) ||
           String(dec.date_delivrance)?.toLowerCase().includes(value) ||
-          String(dec.date_expiration)?.toLowerCase().includes(value)
+          dec.lieu.toLowerCase().includes(value) ||
+          String(dec.id)?.toLowerCase().includes(value)
 
         return matchDec
       })
 
+
+  const usersfiltre= (users || []).filter((user)=>{
+  if(!search) return true
+  const value= search.toLowerCase()
+
+  return user.username?.toLowerCase().includes(value) ||
+  user.fonction?.toLowerCase().includes(value)
+  })
 
 
 
@@ -173,16 +182,19 @@ function Acceuil ( {showBesoins,showDecaissements,showUser,title,besoins,decaiss
   return `"${String(value).replace(/"/g, '""')}"`
 }
 
+const [nom_file,setNomFile]=useState("data.csv")
+
 const exports_CSV = (type) => {
 
   let headers = []
   let rows = []
 
   if (type === "besoins") {
+   setNomFile("besoins.csv")
 
     headers = [
+      "Numero",
       "Date",
-      "Référence",
       "Service",
       "Demandeur",
       "Motif",
@@ -196,8 +208,8 @@ const exports_CSV = (type) => {
       )
 
       return [
+        escapeCSV(bes.id),
         escapeCSV(bes.dateBesoin?.split("T")[0]),
-        escapeCSV(bes.reference_piece),
         escapeCSV(bes.service_demandeur),
         escapeCSV(bes.nom_demandeur),
         escapeCSV(bes.motif),
@@ -206,15 +218,15 @@ const exports_CSV = (type) => {
     })
 
   } else if (type === "decaissements") {
-
+    setNomFile("decaissements.csv")
     headers = [
+      "Numero",
       "Date",
-      "Référence",
       "Bénéficiaire",
       "Fonction",
       "CNIB",
       "Date délivrance",
-      "Date expiration",
+      "Lieu",
       "Montant",
       "Motif",
       "Type Paiement"
@@ -223,13 +235,13 @@ const exports_CSV = (type) => {
     rows = (decaissements || []).map((dec) => {
 
       return [
+        escapeCSV(dec.id),
         escapeCSV(dec.date?.split("T")[0]),
-        escapeCSV(dec.reference_piece),
         escapeCSV(dec.beneficiaire),
         escapeCSV(dec.fonction),
         escapeCSV(dec.cnib_num),
-        escapeCSV(dec.date_delivrance),
-        escapeCSV(dec.date_expiration),
+        escapeCSV(dec.date_delivrance?.split("T")[0]),
+        escapeCSV(dec.lieu),
         escapeCSV(dec.montant),
         escapeCSV(dec.motif),
         escapeCSV(dec.Type_Paiement)
@@ -251,7 +263,7 @@ const exports_CSV = (type) => {
         //telechargement
         const link= document.createElement("a")
         link.href=url
-        link.setAttribute("download", "besoins.csv")
+        link.setAttribute("download", nom_file)
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
@@ -265,7 +277,38 @@ const exports_CSV = (type) => {
         const [showMenu,setShowMenu]=useState(false)
        
 
+        //pagination
+        const [page, setPage] = useState(1)
+
+        const itemsPerPage = 5
+        const totalPages = Math.ceil((showBesoins ? besoinsfiltre : decaissementFiltre).length / itemsPerPage)
+
+
+        const filteredData = showBesoins
+        ? besoinsfiltre
+        : showDecaissements
+        ? decaissementFiltre
+        : usersfiltre
+
+        const elementPagin = search
+            ? filteredData
+            : filteredData.slice(
+                (page - 1) * itemsPerPage,
+                page * itemsPerPage
+              )
         
+
+
+              //THEME CLAIR/OBSCUR
+              const [theme, setTheme] = useState("light");
+
+              useEffect(() => {
+                document.documentElement.className = theme;
+              }, [theme]);
+
+              const toggleTheme = () => {
+                setTheme(prev => (prev === "light" ? "dark" : "light"));
+              };
 
 
 
@@ -300,14 +343,43 @@ const exports_CSV = (type) => {
 
       { showCreateUser && (
         <>
-     <li>
-         <Link to='/utilisateur'><i className="fas fa-user-shield"></i> &nbsp; Accès et rôles </Link>
+     <li className={showUser ? "active": ""}>
+         <Link to='/liste_users'><i className="fas fa-user-shield"></i> &nbsp; Utilisateurs </Link>
          </li>
          </>
 
        )} 
 
-       <li><InstallButton></InstallButton></li>
+       {/* <li > <button onClick={toggleTheme}>Theme Sombre  </button></li> */}
+       <li className="p-2">
+  <div className="card p-2  border-0">
+    
+    <div className="d-flex justify-content-between align-items-center">
+      
+      <div>
+        <div className="">
+           Thème sombre
+        </div>
+
+        
+      </div>
+
+      <div className="form-check form-switch m-0">
+        <input
+          className="form-check-input"
+          type="checkbox"
+          role="switch"
+          checked={theme === "dark"}
+          onChange={toggleTheme}
+        />
+      </div>
+
+    </div>
+
+  </div>
+</li>
+
+      <br />  <br /> <li><InstallButton></InstallButton></li>
 
 
     </ul>
@@ -331,7 +403,7 @@ const exports_CSV = (type) => {
  
 
 
- {!isRestricted && (
+ {!isRestricted && !showUser && (
   
 
     <div className="header-card">
@@ -369,7 +441,7 @@ const exports_CSV = (type) => {
       value={search} onChange={(e)=>
         {
           setSearch(e.target.value)}
-          
+         
       }
 
        placeholder="Rechercher"
@@ -378,15 +450,19 @@ const exports_CSV = (type) => {
 
     </div>
 
+{!showUser && (
+
     <button className="btn-export" onClick={()=> {
       let conf=confirm("Voulez-vous vraiment exporter les données actuelles ?")
       if(!conf) return
       
        showBesoins ? exports_CSV("besoins"): exports_CSV("decaissements")
         }}> export csv</button>
+
+      )}
   
 </div>
-
+<br /> 
 
 
 
@@ -396,10 +472,10 @@ const exports_CSV = (type) => {
 <table>
   <thead>
     <tr>
+      <th>Numero</th>
       <th>Date</th>
-       <th>Reference_piece</th>
-      <th>Service demandeur</th>
-      <th>nom_demandeur</th>
+      <th>Service</th>
+      <th>nom</th>
       <th>Motif</th>
        <th>devis</th>
       <th>Status</th>
@@ -415,10 +491,10 @@ const exports_CSV = (type) => {
   </thead>
   <tbody>
    {
-    ( besoinsfiltre).map((bes)=>(
+    ( elementPagin).map((bes)=>(
       <tr key={bes.id}>
+        <td data-label="Référence">{bes.id}</td>
         <td data-label="Date">{bes.dateBesoin.split("T")[0]}</td>
-        <td data-label="Référence">{bes.reference_piece}</td>
         <td data-label="Service">{bes.service_demandeur}</td>
         <td data-label="Demandeur">{bes.nom_demandeur}</td>
         <td data-label="Motif">{bes.motif}</td>
@@ -427,7 +503,9 @@ const exports_CSV = (type) => {
         setSelectedDevis(bes.Devis || [])
         setshowDevis(true)
 
-      }}> Voir
+      }}
+      style={{padding: "7px 5px"}}
+      > voir
 
       </button>
          </td>
@@ -436,38 +514,33 @@ const exports_CSV = (type) => {
                   <div style={{ display: "flex", gap: "5px" }}>
 
                     
-                    <span style={{
-                      width: "10px",
-                      height: "10px",
-                      borderRadius: "50%",
-                      background: bes.validate_attente ? "gray" : "#E8E8E8"
-                    }}   > </span>
+                  
 
                     
                     <span style={{
                       width: "10px",
                       height: "10px",
                       borderRadius: "50%",
-                      background: bes.validate_cs ? "orange" : "#E8E8E8" }} />
+                      background: bes.validate_cs ? "orange" : "gray" }} />
 
 
                     <span style={{
                       width: "10px",
                       height: "10px",
                       borderRadius: "50%",
-                      background: bes.validate_dg ? "green" : "#E8E8E8"
+                      background: bes.validate_dg ? "green" : "gray"
                     }} />
 
                   </div>
                           </td>
 
 
-       { !isRestricted && ( <td data-label="Valider"> <button  style={{background: "#639165"}} className="validate" onClick={()=> OnValidate(bes.id)}><i className="fas fa-check"></i> </button>  </td> )}
+       { !isRestricted && ( <td data-label="Valider"> <button  style={{background: "#639165", padding: "7px 5px"}} className="validate" onClick={()=> OnValidate(bes.id)}><i className="fas fa-check"></i> </button>  </td> )}
 
-        <td data-label="Modifier"> <button style={{background: "#5e7b92"}} className="update" onClick={()=> OnUpdate(bes)}><i className="fas fa-edit"></i> </button>  </td>
-         <td data-label="Imprimer"> <button  style={{background: "#555"}} className="print" onClick={() =>OnPrint(bes)}>🖨</button></td>
+        <td data-label="Modifier"> <button style={{background: "#5e7b92", padding: "7px 5px"}} className="update" onClick={()=> OnUpdate(bes)}><i className="fas fa-edit"></i> </button>  </td>
+         <td data-label="Imprimer"> <button  style={{background: "#555", padding: "7px 5px"}} className="print" onClick={() =>OnPrint(bes)}>🖨</button></td>
 
-        <td data-label="Supprimer"> <button  style={{background: "#a36b66"}} className="delete" onClick={()=>OnDelete(bes.id)}> <i className="fas fa-trash"></i>  </button>  </td>
+        <td data-label="Supprimer"> <button  style={{background: "#a36b66", padding: "7px 1px"}} className="delete" onClick={()=>OnDelete(bes.id)}> <i className="fas fa-trash"></i>  </button>  </td>
         
 
 
@@ -538,11 +611,14 @@ const exports_CSV = (type) => {
         <table>
   <thead>
     <tr>
+      <th>Numero</th>
       <th>Date</th>
        
       <th>Beneficiaire</th>
       <th>Fonction</th>
        <th>CNIB</th>
+      <th>date_delivrance</th>
+       <th>Lieu</th>
       <th>Montant</th>
       <th>Motif</th>
       <th>Type_Paiement</th>
@@ -555,13 +631,16 @@ const exports_CSV = (type) => {
     </tr>
   </thead>
   <tbody>
-   {decaissementFiltre.map((dec) => (
+   {elementPagin.map((dec) => (
 
   <tr key={dec.id}>
+    <td data-label="Numero">{dec.id}</td>
     <td data-label="Date">{dec.date.split("T")[0]}</td>
     <td data-label="Bénéficiaire">{dec.beneficiaire}</td>
     <td data-label="Fonction">{dec.fonction}</td>
     <td data-label="CNIB">{dec.cnib_num}</td>
+    <td data-label="Date de délivrance">{dec.date_delivrance.split("T")[0]}</td>
+    <td data-label="Lieu">{dec.lieu}</td>
     <td data-label="Montant">{dec.montant}</td>
     <td data-label="Motif">{dec.motif}</td>
     <td data-label="Type Paiement">{dec.Type_Paiement}</td>
@@ -570,26 +649,21 @@ const exports_CSV = (type) => {
          <div style={{ display: "flex", gap: "5px", flexDirection: "row" }}>
 
                     
-                    <span style={{
-                      width: "10px",
-                      height: "10px",
-                      borderRadius: "50%",
-                      background: dec.validate_attente ? "gray" : "#E8E8E8"
-                    }}  />
+                  
                     
                     
                     <span style={{
                       width: "10px",
                       height: "10px",
                       borderRadius: "50%",
-                      background: dec.validate_cais ? "#9fb348" : "#E8E8E8" }} />
+                      background: dec.validate_cais ? "#9fb348" : "gray" }} />
 
 
                       <span style={{
                       width: "10px",
                       height: "10px",
                       borderRadius: "50%",
-                      background: dec.validate_compt ? "blue" : "#E8E8E8"
+                      background: dec.validate_compt ? "blue" : "gray"
                     }} />
 
 
@@ -597,18 +671,18 @@ const exports_CSV = (type) => {
                       width: "10px",
                       height: "10px",
                       borderRadius: "50%",
-                      background: dec.validate_dg ? "green" : "#E8E8E8"
+                      background: dec.validate_dg ? "green" : "gray"
                     }} />
 
                   </div>
 
     </td>
 
-   {!isRestricted && (  <td data-label="Valider"> <button style={{background: "#639165"}} onClick={()=> OnValidate(dec.id)}><i className="fas fa-check"></i> </button>  </td> )}
+   {!isRestricted && (  <td data-label="Valider"> <button style={{background: "#639165", padding: "7px 15px"}} onClick={()=> OnValidate(dec.id)}><i className="fas fa-check"></i> </button>  </td> )}
 
-     <td data-label="Modifier"> <button style={{background: "#5e7b92"}} onClick={() => OnUpdate(dec)}><i className="fas fa-edit"></i></button></td>
-      <td data-label="Imprimer"> <button style={{background: "#555"}} onClick={() =>OnPrint(dec)}>🖨</button></td>
-      <td data-label="Supprimer"> <button style={{background: "#a36b66"}} onClick={() => OnDelete(dec.id)}><i className="fas fa-trash"></i></button></td>
+     <td data-label="Modifier"> <button style={{background: "#5e7b92", padding: "7px 15px"}} onClick={() => OnUpdate(dec)}><i className="fas fa-edit"></i></button></td>
+      <td data-label="Imprimer"> <button style={{background: "#555", padding: "7px 15px"}} onClick={() =>OnPrint(dec)}>🖨</button></td>
+      <td data-label="Supprimer"> <button style={{background: "#a36b66", padding: "7px 15px"}} onClick={() => OnDelete(dec.id)}><i className="fas fa-trash"></i></button></td>
      
      
   </tr>
@@ -626,7 +700,7 @@ const exports_CSV = (type) => {
 
 { showUser &&(
  <div>
-    <table>
+    <table className="table-responsive">
   <thead>
     <tr>
      
@@ -638,16 +712,17 @@ const exports_CSV = (type) => {
     </tr>
   </thead>
   <tbody>
+    
    
    {
-    ( users).map((user)=>(
+    ( elementPagin).map((user)=>(
 
       <tr  key={user.id}>
         
         <td>{user.username}</td>
         <td>{user.fonction}</td>
-        <td> <button onClick={() => OnUpdate(user)}><i className="fas fa-edit"></i> </button>  </td>
-        <td> <button  onClick={() => OnDelete(user.id)}> <i className="fas fa-trash"></i>  </button>  </td>
+        <td> <button  style={{background: "#5e7b92",padding: "5px 0px"}} onClick={() => OnUpdate(user)}><i className="fas fa-edit" ></i> </button>  </td>
+        <td> <button  style={{background: "#a36b66",padding: "5px 5px"}} onClick={() => OnDelete(user.id)}> <i className="fas fa-trash"></i>  </button>  </td>
        
   
       </tr>
@@ -655,20 +730,37 @@ const exports_CSV = (type) => {
 }
     
   </tbody>
+
+  
 </table>
    
 </div> )}
 
 
+{!search && (
 
 <div className="pagination-container">
-  <button className="arrow-btn" >
+  <button className="arrow-btn"
+  disabled={page===1}
+  onClick={()=> setPage(prev=>prev-1)}
+   >
     <i className="fas fa-chevron-left"></i>
   </button>
-  <button className="arrow-btn"  >
+
+
+
+
+  <button className="arrow-btn" 
+  disabled={page===totalPages}
+  onClick={()=> setPage(prev=>prev+1)}
+  >
     <i className="fas fa-chevron-right"></i>
   </button>
 </div>
+
+)}
+
+
 
 
 <h6>Legendes</h6>

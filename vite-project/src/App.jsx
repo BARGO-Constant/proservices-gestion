@@ -9,7 +9,7 @@ import Utilisateur from './pages/utilisateur'
 import Connexion from './pages/connexion'
 import Besoins from './pages/besoins'
 import Decaissements from './pages/decaissements'
-
+import Liste_User from './pages/liste_User'
 
 
 
@@ -24,6 +24,7 @@ function App() {
       <Route path="/besoins" element={<Besoins />} />
       <Route path='/decaissements' element={<Decaissements  />} />
       <Route path="/utilisateur" element={<Utilisateur />} />
+      <Route path="/liste_users" element={<Liste_User />} />
     </Routes>
     </BrowserRouter>
    

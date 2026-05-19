@@ -4,6 +4,9 @@ import "./css/fiche_besoin.css"
 import {getData,updateData,createData,deleteData,ValidateData} from "../api/api.js"
 import { useEffect } from "react"
 import InstallButton from "./InstallButton.jsx"
+import { io } from "socket.io-client"
+
+
 
 
 // import { useNavigate } from "react-router-dom"
@@ -28,17 +31,10 @@ function Besoins() {
 
 
 
-const resetForm=()=>{
-setDate("")
-setRefPiece("")
-setService("")
-setDemandeur("")
-setmotif("")
-
-}
 
 
-const [rows,setRows]=useState([{designation:"",quantite:0,montant:0}])
+
+const [rows,setRows]=useState([{designation:"",quantite:"",montant:""}])
 
 const addRow=()=>{
 setRows([...rows,{designation:"",quantite:0,montant:0}])
@@ -57,6 +53,7 @@ const handleChange = (index, field, value) => {
 }
 
 const total = rows.reduce((sum, row) => sum + Number(row.montant || 0), 0)
+
 
 
 const formData={
@@ -107,15 +104,14 @@ return ()=>clearTimeout(timer)
 useEffect(()=>{
   getData("besoins",setBesoins)
   
-
-},[besoins])
+},[])
 
 
 
 
 const handleEdit=(bes)=>{
 setEditingId(bes.id)
-setDate(bes.dateBesoin)
+setDate(bes.dateBesoin.split("T")[0])
 setService(bes.service_demandeur)
 setDemandeur(bes.nom_demandeur)
 setRefPiece(bes.reference_piece)
@@ -158,10 +154,19 @@ setRows(
 )
 
 show_fiche_Besoins(true)
-
- 
-
 }
+
+
+const resetForm=()=>{
+setDate("")
+setRefPiece("")
+setService("")
+setDemandeur("")
+setmotif("")
+setRows([{designation:"",quantite:"",montant:""}])
+}
+
+
 
 
 useEffect(() => {
@@ -179,10 +184,40 @@ useEffect(() => {
 }, [isPrinting, fiche_besoin, rows])
 
 
+//socket temps réel
+useEffect(() => {
+  const socket = io("http://192.168.100.247:5000")
+  socket.on("new_besoin", (data) => {
+    console.log("Nouveau besoin reçu", data)
+
+    getData("besoins", setBesoins)
+
+   
+  })
+
+  socket.on("update_besoin", () => {
+    getData("besoins", setBesoins)
+})
+
+  socket.on("delete_besoin", () => {
+    getData("besoins", setBesoins)
+})
+
+  socket.on("validate_besoin", () => {
+    getData("besoins", setBesoins)
+})
+
+  return () => socket.disconnect()
+}, [])
+
+
+
+
+
 
     return (
         <>
-            <Acceuil showBesoins={true} showDecaissements={false} showUser={false}  besoins={besoins} decaissements={null}  OnDelete={(id)=>deleteData("besoins",id,setBesoins,setMessage)}
+            <Acceuil showBesoins={true} showDecaissements={false} showUser={false}  besoins={besoins} decaissements={null} users={null} OnDelete={(id)=>deleteData("besoins",id,setBesoins,setMessage)}
             OnUpdate={handleEdit} OnValidate={(id)=>ValidateData("besoins",id,setBesoins,setMessage)} 
             OnPrint={handlePrint}
               title="BESOINS"/>
@@ -209,6 +244,20 @@ useEffect(() => {
             <>
             <form className="modal-overlay"  onSubmit={(e)=>{
               e.preventDefault()
+
+               const invalidRow = rows.some(
+                  (row) =>
+                    Number(row.quantite) <= 0 ||
+                    Number(row.montant) <= 0 ||
+                    !row.designation.trim()
+                )
+
+                if (invalidRow) {
+                  alert("Veuillez remplir correctement tous les devis")
+                  return
+                }
+
+
               if(editingId){
                 updateData({
                   endpoint:"besoins",
@@ -260,13 +309,7 @@ useEffect(() => {
     ) }
   </div>
 
-  <div className="input-group">
-    <label  >Pièce n°:</label>
-
-    { isPrinting ? ( <span>{reference_piece.toLocaleLowerCase()}</span>)  :(
-    <input type="text" value={reference_piece} onChange={(e)=>setRefPiece(e.target.value)} name="reference_piece" required />
-    ) }
-  </div>
+ 
 </div>
 
 <div className="input-group">

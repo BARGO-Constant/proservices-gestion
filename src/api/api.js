@@ -4,6 +4,7 @@ const { users, besoins, decaissements, devis } = require("../db/sequelize.js")
 
 const { CRUD_Fonction } = require("./CRUD.js")
 
+
 const path = require("path")
 const hash=require("bcrypt")
 
@@ -13,9 +14,10 @@ const Decaissements = require("../models/Decaissements.js")
 
 
 
-module.exports = async (app) => {
+
+module.exports = async (app,io) => {
     
-    
+    const crud = CRUD_Fonction(io)
 
     app.post("/connexion",async(req,res)=>{
 
@@ -65,7 +67,7 @@ module.exports = async (app) => {
 
 
     app.post("/users/create", (req, res) => {
-        // CRUD_Fonction.create(users, req, res, (user) => `Utilisateur ${user.username} ajouté`)
+        // crud.create(users, req, res, (user) => `Utilisateur ${user.username} ajouté`)
         hash.hash(req.body.password, 10)
             .then(hash => {
                 users.create({
@@ -81,25 +83,25 @@ module.exports = async (app) => {
     })
 
 
-    app.get("/users/getAll",verify_token, (req, res) => {
-        CRUD_Fonction.getAll(users, req, res, (user) => `liste des utilisateurs`)
-    })
-
-
     app.get("/users/get",verify_token, (req, res) => {
-        res.sendFile(path.join(__dirname + '/../templates/index.html'))
+        crud.getAll(users, req, res, (user) => `liste des utilisateurs`)
     })
+
+
+    // app.get("/users/get",verify_token, (req, res) => {
+    //     res.sendFile(path.join(__dirname + '/../templates/index.html'))
+    // })
 
 
 
 
     app.post("/users/update/:id",verify_token, (req, res) => {
-        CRUD_Fonction.update(users, req, res, (user) => `L'utilisateur  a été modifié`)
+        crud.update(users, req, res, (user) => `L'utilisateur  a été modifié`)
     })
 
 
     app.post("/users/delete/:id",verify_token, (req, res) => {
-        CRUD_Fonction.delete(users, req, res, (user) => `L'utilisateur  a été supprimé`)
+        crud.delete(users, req, res, (user) => `L'utilisateur  a été supprimé`)
     })
 
 
@@ -112,7 +114,7 @@ module.exports = async (app) => {
       try{
         const {devis:devisListInput, ...besoinData}=req.body
         const besoin= await besoins.create({ ...besoinData,user_id: req.user.id })
-
+     
         let devisList = []
 
             if (Array.isArray(devisListInput)) {
@@ -130,7 +132,14 @@ module.exports = async (app) => {
             )
 
             devisList = devisList.filter(Boolean)
+           
             }
+
+            // EMIT ICI
+            io.emit("new_besoin", {
+              ...besoin.toJSON(),
+              devis: devisList
+            })
 
             res.json({
             message: "Besoin + Devis créés avec succès",
@@ -174,7 +183,8 @@ module.exports = async (app) => {
                 const data = await besoins.findAll({
                   
                     include: [{ model: devis }],
-                    where: whereClause
+                    where: whereClause,
+                    order:[["createdAt","DESC"]]
                 })
 
                 res.status(200).json( data)
@@ -242,7 +252,7 @@ module.exports = async (app) => {
           where: { id: req.params.id }
         })
 
-
+      
 
         if (!Array.isArray(devisInput) || devisInput.length === 0) {
           return res.status(400).json({
@@ -293,6 +303,14 @@ module.exports = async (app) => {
       })
     }
 
+
+    const updatedBesoin = await besoins.findByPk(req.params.id, {
+           include: [{ model: devis }]
+               })
+
+    io.emit("update_besoin", updatedBesoin)
+
+
     res.status(200).json({
       message: "Mise à jour réussie",
       devis: devisList
@@ -311,13 +329,13 @@ module.exports = async (app) => {
 
     app.post("/besoins/delete/:id",verify_token, async(req, res) => {
 
-        CRUD_Fonction.delete(besoins, req, res, (besoin) => `Besoin  supprimé`)
+        crud.delete(besoins, req, res, (besoin) => `Besoin  supprimé`)
     })
 
 
 
     app.post("/besoins/validate/:id",verify_token, async(req,res)=>{
-      CRUD_Fonction.Validate(besoins,req,res,(besoin)=>`Besoin  validé`)
+      crud.Validate(besoins,req,res,(besoin)=>`Besoin  validé`)
     })
 
 
@@ -327,7 +345,27 @@ module.exports = async (app) => {
     //DECIASSEMENTS
 
     app.post("/decaissements/create",verify_token, async(req, res) => {
-        CRUD_Fonction.create(decaissements, req, res, (dec) => `Décaissement   créé`)
+        // crud.create(decaissements, req, res, (dec) => `Décaissement   créé`)
+
+        try{
+          const decaissement= await decaissements.create({ ...req.body, user_id: req.user.id })
+        io.emit("new_decaissement", decaissement)
+
+          res.json({
+            message: "Decaissement créés avec succès",
+            decaissement,
+
+            })
+        }
+        catch(error){
+          console.error(error)
+            res.status(500).json({
+              message: "Erreur serveur",
+              error: error.message
+            })
+        }
+        
+
     })
 
 
@@ -350,7 +388,8 @@ module.exports = async (app) => {
 
                 const data = await decaissements.findAll({
                  
-                    where: whereClause
+                    where: whereClause,
+                    order:[["createdAt","DESC"]]
                 })
 
 
@@ -371,15 +410,16 @@ module.exports = async (app) => {
 
 
     app.post("/decaissements/update/:id",verify_token, (req, res) => {
-        CRUD_Fonction.update(decaissements, req, res, (dec) => `Décaissement  modifié`)
+        crud.update(decaissements, req, res, (dec) => `Décaissement  modifié`)
     })
 
+
     app.post("/decaissements/delete/:id",verify_token, (req, res) => {
-        CRUD_Fonction.delete(decaissements, req, res, (dec) => `Décaissement  supprimé`)
+        crud.delete(decaissements, req, res, (dec) => `Décaissement  supprimé`)
     })
 
     app.post("/decaissements/validate/:id",verify_token, async(req,res)=>{
-      CRUD_Fonction.Validate(decaissements,req,res,(decaissement)=>`Besoin  validé`)
+      crud.Validate(decaissements,req,res,(decaissement)=>`Besoin  validé`)
     })
 
 
