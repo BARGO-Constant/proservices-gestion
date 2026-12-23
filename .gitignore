@@ -16,3 +16,13 @@ build/
 # Fichiers système
 .DS_Store
 Thumbs.db
+# Documents personnels
+/Powerpoint UVBF.pptx
+/Rapport 3.docx
+/rapport final UVBF 10 juillet.docx
+/Rapport_AUBEN_harmonise.docx
+/Rapport_AUBEN_harmonise_v8.pdf
+/UNIVERSITÉ AUBE NOUVELLE (Récupération automatique).docx
+
+# Ancien projet RohStore
+/ZIP ROSHTORE/
