@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Document</title>
+   
+    <style>
+  .form-container {
+    background: white;
+    width: 40%;
+   
+    margin: 50px auto;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 10px rgba(0,0,0,0.1);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .form-title {
+    text-align: center;
+    color: #1A202C;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+    border-bottom: 10px solid #edf2f7;
+    padding-bottom: 20px;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .input-group label {
+    margin-right: 20px;
+    font-weight: 600;
+    color: #4A5568;
+    font-size: 14px;
+  }
+  
+  .input-group input {
+    flex-grow: 1;
+    background-color: #EDF2F7; /* Gris clair de l'image */
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    outline: none;
+  }
+
+  .row {
+    display: flex;
+    gap: 30px;
+  }
+
+  .signature-section {
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    margin-top: 50px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .footer-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 60px;
+  }
+
+  .btn-cancel {
+    border: 1px solid #E2E8F0;
+    background: white;
+    padding: 10px 25px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    background-color: #0056D2;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+    
+  }
+
+.btn-add{
+    background:none; 
+    border:1px dashed #0056D2; 
+    color:#0056D2; 
+    padding:5px 10px; 
+    cursor:pointer; 
+    border-radius:5px; font-size:12px;
+}
+
+.table-textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 5px;
+    resize: none; /* Empêche l'utilisateur de tirer manuellement sur le coin */
+    overflow: hidden; /* Cache la barre de défilement */
+    display: block;
+  }
+
+
+  .table-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 5px;
+  }
+
+  .table-input:focus {
+    background-color: #f0f4ff; /* Petit effet quand on tape dedans */
+  }
+
+  /* Pour masquer les flèches des inputs number */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 30px 0;
+  }
+
+  .grid-table th, .grid-table td {
+    border: 1px solid #E2E8F0;
+    padding: 12px;
+    text-align: left;
+    font-size: 11px;
+  }
+
+  .grid-table th {
+    background-color: #F7FAFC;
+    color: #4A5568;
+    text-transform: uppercase;
+  }
+  
+  
+ .grid-table td {
+    vertical-align: top; /* Aligne le contenu en haut */
+    padding: 5px; /* On gère le padding directement dans le textarea */
+  }
+
+
+
+  
+</style>
+
+
+</head>
+<body>
+    <form action="/besoins/create" method="POST">
+
+    <div class="form-container">
+  <h2 class="form-title">Fiche d'expression de besoin</h2>
+
+  <div class="row">
+  <div class="input-group">
+    <label >Date:</label>
+    <input type="date" name="dateBesoin">
+  </div>
+
+  <div class="input-group">
+    <label  >Pièce n°:</label>
+    <input type="text" name="reference_piece">
+  </div>
+</div>
+
+<div class="input-group">
+  <label>Service demandeur:</label>
+  <input type="text" name="service_demandeur">
+</div>
+
+<div class="input-group">
+  <label>Nom du demandeur:</label>
+  <input type="text" name="nom_demandeur">
+</div>
+
+<div class="input-group">
+  <label>Motif:</label>
+  <input type="text" name="motif">
+</div>
+
+
+<!-- Devis -->
+
+<h5>Devis</h5>
+<table class="grid-table" id="dynamicTable">    
+    <thead>
+        <tr>
+       <th style="width: 50px;" >Numero</th>
+      <th>Désignation</th>
+      <th style="width: 120px;">Quantité</th>
+     
+      <th style="width: 150px;">Montant</th>
+      <th style="width: 50px;">Supprimer</th> 
+
+      </tr>
+      
+    </thead>
+
+    <tbody id="tableBody">
+    </tbody>
+
+    <tfoot>
+  <tr style="background-color: #F7FAFC; font-weight: bold;">
+    <td colspan="3" style="text-align: right; padding-right: 20px;">TOTAL GÉNÉRAL</td>
+    <td id="totalAmount">0 CFA</td>
+    <td></td> </tr>
+</tfoot>
+
+
+</table>
+
+<button class="btn-add" type="button" onclick="addRow()" >
+  + Ajouter une ligne
+</button>
+
+
+
+
+<div class="signature-section">
+  <div>Demandeur</div>
+  <div>Chef de service</div>
+  <div>Visa DG</div>
+</div>
+
+<div class="footer-buttons">
+  <button class="btn-cancel" type="reset">Annuler</button>
+  <button class="btn-save" type="submit">Enregistrer</button>
+</div>
+
+
+  </div>
+
+  </form>
+
+
+
+  <script>
+  const tableBody = document.getElementById('tableBody');
+  let rowCount = 0;
+
+  function calculateTotal() {
+    // On récupère tous les inputs qui ont la classe 'montant-input'
+    const inputs = document.querySelectorAll('.montant-input');
+    let total = 0;
+
+    inputs.forEach(input => {
+        // On convertit le texte en nombre (et on gère si c'est vide)
+        const val = parseFloat(input.value) || 0;
+        total += val;
+    });
+
+    // On affiche le total formaté proprement
+    document.getElementById('totalAmount').innerText = total.toLocaleString() + " CFA";
+}
+
+
+
+  // Fonction pour ajouter une ligne
+  function addRow() {
+    rowCount++;
+    const row = document.createElement('tr');
+    
+    row.innerHTML = `
+      <td>${rowCount}</td>
+      <td><textarea class="table-textarea" name="designation" onclick="autoGrow(this)" placeholder=""></textarea></td>
+      <td><input type="number" class="table-input"  name="quantite"></td>
+      <td><input type="text" class="table-input montant-input" name="montant" oninput="calculateTotal()"></td>
+      <td>
+        <button onclick="removeRow(this); calculateTotal();" style="color:red; border:none; background:none; cursor:pointer;">
+          <i class="fa fa-trash"></i>
+        </button>
+      </td>
+    `;
+    
+    tableBody.appendChild(row);
+  }
+
+  // Fonction pour supprimer une ligne
+  function removeRow(btn) {
+    const row = btn.parentNode.parentNode;
+    row.parentNode.removeChild(row);
+    updateIndex(); // On recalcule les numéros N
+  }
+
+  // Recalculer les numéros (N) pour qu'ils se suivent même après suppression
+  function updateIndex() {
+    const rows = tableBody.getElementsByTagName('tr');
+    rowCount = rows.length;
+    for (let i = 0; i < rows.length; i++) {
+      rows[i].getElementsByTagName('td')[0].innerText = i + 1;
+    }
+  }
+
+  function autoGrow(element) {
+    // On réinitialise la hauteur pour pouvoir la recalculer
+    element.style.height = "5px"; 
+    // On donne au textarea la hauteur exacte de son contenu
+    element.style.height = (element.scrollHeight) + "px";
+}
+
+
+
+  // On ajoute 3 lignes par défaut au chargement
+  window.onload = () => {
+    for(let i=0; i<3; i++) addRow();
+  };
+</script>
+
+
+</body>
+</html>

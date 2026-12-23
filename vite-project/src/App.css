@@ -1,0 +1,68 @@
+  body{
+    background-color: rgba(241,243,247,1);
+    font-family: Arial, sans-serif;
+        }
+
+        
+
+
+        .connexion{
+            box-shadow: 1px 1px 1px rgb(0, 0, 0,0.1);
+            background-color: #FAF9FF;
+            display: flex;
+            flex-direction: row;
+            gap: 10%;   
+            height: 70%;
+            padding: 20px;
+         }
+
+         .form{
+           background-color: #FFFFFF;
+            box-shadow: 1px 1x 1px #FAF9FF;
+            padding: 100px;
+            border-radius: 10px;
+            height: 80%;
+            margin-left: 10%;
+         }
+
+         .logo{
+            width: 400px;  
+            height: 500px;
+
+         }
+
+         input[type="text"]:focus, input[type="password"]:focus{
+           
+            border: 1px solid greenyellow;
+            outline: none;
+         }
+
+
+
+         input[type="text"], input[type="password"]{
+            width: 100%;
+            
+            padding: 12px;
+           
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            
+
+         }
+
+         button{
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #0C56D0, #004ABA);
+            color: black;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+         }
+
+         button:hover{
+         opacity: 0.9;
+         }
