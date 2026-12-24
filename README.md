@@ -16,6 +16,30 @@ The project focuses on improving traceability, simplifying administrative proces
 - **Real-time communication infrastructure:** Socket.IO integration.
 - **Progressive Web App (PWA):** Frontend includes PWA-related assets and configuration.
 
+
+## Screenshots
+
+The following screenshots showcase the main interfaces and workflows of ProServices Gestion.
+
+### Authentication
+![Login page](screenshots/connexion.png)
+
+### Needs Management
+![Needs management](screenshots/besoins.png)
+
+![Needs details](screenshots/fiche_besoins.png)
+
+### Disbursement Management
+![Disbursement management](screenshots/decaissements.png)
+
+![Disbursement details](screenshots/fiche_decaissements.png)
+
+### User Management
+![User management](screenshots/utilisateurs.png)
+
+![User creation](screenshots/creation-utilisateur.png)
+
+
 ## Technology Stack
 
 | Layer | Technologies |
